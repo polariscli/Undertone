@@ -41,50 +41,65 @@ const TITLEBAR: f32 = 52.;
 ///
 /// # Errors
 ///
-/// Returns an error if the embedded fonts or initial window cannot load.
+/// Returns an error if no display is available, or if the fonts or window cannot load.
 pub fn run(view: LaunchView) -> Result<(), String> {
     let startup_error = Rc::new(Cell::new(None));
     let launch_error = Rc::clone(&startup_error);
     gpui_platform::application().with_assets(crate::assets::Assets).run(move |cx: &mut App| {
-        if let Err(error) = cx.text_system().add_fonts(crate::assets::fonts()) {
-            launch_error.set(Some(format!("could not load embedded Geist fonts: {error:#}")));
-            cx.quit();
-            return;
-        }
-        let bounds = Bounds::centered(None, size(px(1280.), px(840.)), cx);
-        let options = WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(bounds)),
-            window_min_size: Some(size(px(850.), px(650.))),
-            titlebar: Some(gpui::TitlebarOptions {
-                title: Some("LibreWave".into()),
-                ..Default::default()
-            }),
-            // The installed desktop entry has this ID and the application icon.
-            app_id: Some("com.zhgmx.LibreWave".to_owned()),
-            ..WindowOptions::default()
-        };
-        let opening = cx.open_window(options, move |window, cx| {
-            cx.new(|cx| {
-                let mut shell = Shell::new(cx);
-                shell.window_visibility = if window.is_visible() {
-                    gpui::WindowVisibility::Visible
-                } else {
-                    gpui::WindowVisibility::Hidden
-                };
-                shell.visibility_subscription =
-                    Some(cx.observe_window_visibility(window, |this, visibility, _, cx| {
-                        this.window_visibility = visibility;
-                        this.poll_meters(cx);
-                    }));
-                if view == LaunchView::Settings {
-                    shell.open_settings(window, cx);
-                }
-                shell
-            })
-        });
         cx.spawn(async move |cx| {
-            if let Err(error) = opening.await {
-                launch_error.set(Some(format!("could not open the LibreWave window: {error:#}")));
+            let opening = cx.update(|cx| {
+                // GPUI can create invisible windows in headless mode. This client needs a display.
+                if cx.displays().is_empty() {
+                    return Err("LibreWave requires a Wayland or X11 display".to_owned());
+                }
+                cx.text_system()
+                    .add_fonts(crate::assets::fonts())
+                    .map_err(|error| format!("could not load embedded Geist fonts: {error:#}"))?;
+                let bounds = Bounds::centered(None, size(px(1280.), px(840.)), cx);
+                let options = WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(bounds)),
+                    window_min_size: Some(size(px(850.), px(650.))),
+                    titlebar: Some(gpui::TitlebarOptions {
+                        title: Some("LibreWave".into()),
+                        ..Default::default()
+                    }),
+                    // The installed desktop entry has this ID and the application icon.
+                    app_id: Some("com.zhgmx.LibreWave".to_owned()),
+                    ..WindowOptions::default()
+                };
+
+                Ok(cx.open_window(options, move |window, cx| {
+                    cx.new(|cx| {
+                        let mut shell = Shell::new(cx);
+                        shell.window_visibility = if window.is_visible() {
+                            gpui::WindowVisibility::Visible
+                        } else {
+                            gpui::WindowVisibility::Hidden
+                        };
+                        shell.visibility_subscription = Some(cx.observe_window_visibility(
+                            window,
+                            |this, visibility, _, cx| {
+                                this.window_visibility = visibility;
+                                this.poll_meters(cx);
+                            },
+                        ));
+                        if view == LaunchView::Settings {
+                            shell.open_settings(window, cx);
+                        }
+                        shell
+                    })
+                }))
+            });
+
+            let result = match opening {
+                Ok(opening) => opening
+                    .await
+                    .map(|_| ())
+                    .map_err(|error| format!("could not open the LibreWave window: {error:#}")),
+                Err(error) => Err(error),
+            };
+            if let Err(error) = result {
+                launch_error.set(Some(error));
                 cx.update(|cx| cx.quit());
             }
         })
