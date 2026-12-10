@@ -7,7 +7,7 @@ use crate::{
     AlsaCardInfo, DeviceIdentity, DiscoveryPaths, LinuxInventory, UsbDeviceCandidate, UsbTopology,
     WAVE3_USB,
 };
-use alsa::ctl::{Ctl, DeviceIter};
+use alsa::ctl::{Ctl, PcmDeviceIter};
 use alsa::pcm::{Access, Format, HwParams, PCM, TstampType};
 use alsa::{Direction, ValueOr};
 
@@ -86,10 +86,8 @@ impl RealAlsaFacade {
         let ctl = Ctl::new(&format!("hw:CARD={card_id}"), true)
             .map_err(|error| LinuxAudioError::Alsa(error.to_string()))?;
         let mut devices = Vec::new();
-        for device in DeviceIter::new(&ctl) {
-            let Ok(device) = u32::try_from(device) else {
-                continue;
-            };
+        for device in PcmDeviceIter::new(&ctl) {
+            let device = device.map_err(|error| LinuxAudioError::Alsa(error.to_string()))?;
             if ctl.pcm_info(device, 0, direction).is_ok() {
                 devices.push(device);
             }

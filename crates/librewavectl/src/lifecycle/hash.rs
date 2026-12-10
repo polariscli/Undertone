@@ -31,12 +31,12 @@ impl Stream {
     }
 
     pub fn finish(self) -> String {
-        format!("{:x}", self.0.finalize())
+        hex::encode(self.0.finalize())
     }
 }
 
 pub fn bytes(value: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(value))
+    hex::encode(Sha256::digest(value))
 }
 
 pub fn file(path: &Path) -> io::Result<String> {
@@ -49,6 +49,16 @@ pub fn file(path: &Path) -> io::Result<String> {
 mod tests {
     use super::*;
     use std::sync::atomic::{AtomicU64, Ordering};
+
+    #[test]
+    fn sha256_uses_lowercase_hex() {
+        let expected = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        let mut stream = Stream::new();
+        stream.update(b"a");
+        stream.update(b"bc");
+        assert_eq!(bytes(b"abc"), expected);
+        assert_eq!(stream.finish(), expected);
+    }
 
     #[test]
     fn incremental_updates_preserve_byte_boundaries() {

@@ -20,7 +20,13 @@ mod device_art {
     #[allow(clippy::cast_precision_loss)]
     pub(super) fn render() {
         let svg = fs::read("assets/devices/wave3.svg").expect("device illustration must exist");
-        let tree = usvg::Tree::from_data(&svg, &usvg::Options::default())
+        let resolvers = usvg::Resolvers {
+            image_href: usvg::ImageHrefResolver {
+                resolve_data: usvg::ImageHrefResolver::default_data_resolver(),
+                resolve_string: Box::new(|_, _, _| None),
+            },
+        };
+        let tree = usvg::Tree::from_data(&svg, &usvg::Options::default(), &resolvers)
             .expect("device illustration must be valid SVG");
         let mut pixmap = tiny_skia::Pixmap::new(WIDTH, HEIGHT).expect("non-zero canvas");
         let scale = tiny_skia::Transform::from_scale(

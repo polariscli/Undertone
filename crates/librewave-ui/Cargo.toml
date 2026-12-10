@@ -14,17 +14,17 @@ gpui = ["dep:gpui", "dep:gpui-platform", "dep:librewave-core", "dep:librewave-ip
 gpui-tests = ["gpui", "gpui/test-support"]
 
 [dependencies]
-unicode-segmentation = { version = "1.13.3", optional = true }
+unicode-segmentation = { version = "1.14.0", optional = true }
 gpui = { version = "0.3.0", optional = true }
 gpui-platform = { package = "gpui_platform", version = "0.3.0", optional = true, features = ["wayland", "x11"] }
 librewave-core = { path = "../librewave-core", optional = true }
 librewave-ipc = { path = "../librewave-ipc", optional = true }
 librewave-platform-linux = { path = "../librewave-platform-linux", optional = true }
 librewavectl = { path = "../librewavectl", optional = true }
-image = { version = "0.25", default-features = false, optional = true }
+image = { version = "0.25.10", default-features = false, optional = true }
 
 [build-dependencies]
-resvg = { version = "0.46", default-features = false, optional = true }
+resvg = { version = "0.51.0", default-features = false, optional = true }
 
 [dev-dependencies]
 serde_json.workspace = true
