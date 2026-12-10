@@ -1793,9 +1793,9 @@ fn validate_finite_output(shared: &SharedAttempt, samples: &[f32]) -> Result<(),
 }
 
 fn deinterleave(interleaved: &[f32], left: &mut [f32], right: &mut [f32]) {
-    for (index, frame) in interleaved.chunks_exact(2).enumerate() {
-        left[index] = frame[0];
-        right[index] = frame[1];
+    for (index, &[l, r]) in interleaved.as_chunks::<2>().0.iter().enumerate() {
+        left[index] = l;
+        right[index] = r;
     }
 }
 
@@ -2072,7 +2072,7 @@ impl PlaybackEgress {
             // Avoid pausing a graph boundary when either FIFO is plainly
             // outside its startup guard.
             let capture_near_target =
-                self.capture_fill_observer.stable_fill_frames().ok().is_some_and(|capture_fill| {
+                self.capture_fill_observer.stable_fill_frames().is_ok_and(|capture_fill| {
                     within_guard(
                         capture_fill,
                         self.shared.capture_target,

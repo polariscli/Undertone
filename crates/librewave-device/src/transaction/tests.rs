@@ -302,7 +302,7 @@ fn unchanged_and_caller_stale_requests_never_write() {
             error: TransactionError::StaleBaseline { expected: stale, actual }
         }
     );
-    assert!(stale_transport.events.is_empty());
+    assert_eq!(stale_transport.events, [] as [Event; 0]);
 }
 
 #[test]

@@ -1249,7 +1249,10 @@ pub(in crate::audio_host) mod tests {
         assert_eq!(calls.iter().filter(|call| **call == "start playback").count(), 2);
         drop(calls);
         lifecycle.handle_device_disconnect(&mut host).expect("device removal teardown");
-        assert!(host.resource_state().published_endpoints.is_empty());
+        assert_eq!(
+            host.resource_state().published_endpoints,
+            [] as [librewave_core::EndpointId; 0]
+        );
     }
 
     #[test]
@@ -1329,7 +1332,10 @@ pub(in crate::audio_host) mod tests {
                 "disconnect PipeWire",
             ]
         );
-        assert!(host.resource_state().published_endpoints.is_empty());
+        assert_eq!(
+            host.resource_state().published_endpoints,
+            [] as [librewave_core::EndpointId; 0]
+        );
         assert_ne!(
             lifecycle.state(),
             crate::audio_lifecycle::LifecycleState::Degraded(
@@ -1398,7 +1404,10 @@ pub(in crate::audio_host) mod tests {
                 "disconnect PipeWire",
             ]
         );
-        assert!(host.resource_state().published_endpoints.is_empty());
+        assert_eq!(
+            host.resource_state().published_endpoints,
+            [] as [librewave_core::EndpointId; 0]
+        );
         assert_ne!(
             lifecycle.state(),
             crate::audio_lifecycle::LifecycleState::Degraded(

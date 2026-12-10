@@ -340,8 +340,8 @@ mod tests {
         fs::write(fixture.paths.usb_devices.join("1-8.3/idProduct"), "0071\n")
             .expect("change product fixture");
         let report = discover_devices(&registry, &fixture.paths);
-        assert!(report.devices.is_empty());
-        assert!(report.failures.is_empty());
+        assert_eq!(report.devices, [] as [UsbDeviceCandidate; 0]);
+        assert_eq!(report.failures, [] as [DiscoveryFailure; 0]);
     }
 
     #[test]

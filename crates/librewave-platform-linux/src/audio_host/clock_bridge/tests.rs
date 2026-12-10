@@ -1520,7 +1520,7 @@ fn mono_capture_duplication_and_packed_playback_are_deterministic() {
     assert!(first.0.iter().any(|sample| sample.abs() > 0.01));
     let mut playback = vec![0.0; SIMULATION_PLAYBACK_PERIOD * WAVE3_PLAYBACK_CHANNELS];
     decode_s24_3le(&first.2, WAVE3_PLAYBACK_CHANNELS, &mut playback).expect("decode playback");
-    assert!(playback.chunks_exact(2).all(|frame| frame[0] == frame[1]));
+    assert!(playback.as_chunks::<2>().0.iter().all(|[left, right]| left == right));
 }
 
 #[test]

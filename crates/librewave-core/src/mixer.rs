@@ -919,7 +919,10 @@ mod input_tests {
         assert!(edited.assigned(app, Some(MICROPHONE_SOURCE_ID)).is_err());
         let removed = edited.without_input(source).expect("valid fixture");
         assert_eq!(removed.assignments[0].source, SYSTEM_SOURCE_ID);
-        assert!(removed.assigned(app, None).expect("valid fixture").assignments.is_empty());
+        assert_eq!(
+            removed.assigned(app, None).expect("valid fixture").assignments,
+            [] as [crate::applications::ApplicationAssignment; 0]
+        );
         assert!(
             !profile
                 .source(MICROPHONE_SOURCE_ID)

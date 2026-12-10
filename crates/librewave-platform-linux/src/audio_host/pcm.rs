@@ -282,9 +282,11 @@ pub(super) fn decode_s24_3le(
     if output.len() != samples {
         return Err(PackedS24Error::OutputLength { expected: samples, actual: output.len() });
     }
-    for (sample, encoded) in output.iter_mut().zip(bytes.chunks_exact(PACKED_S24_SAMPLE_BYTES)) {
-        let sign = if encoded[2] & 0x80 == 0 { 0 } else { 0xff };
-        let raw = i32::from_le_bytes([encoded[0], encoded[1], encoded[2], sign]);
+    for (sample, &[low, mid, high]) in
+        output.iter_mut().zip(bytes.as_chunks::<PACKED_S24_SAMPLE_BYTES>().0)
+    {
+        let sign = if high & 0x80 == 0 { 0 } else { 0xff };
+        let raw = i32::from_le_bytes([low, mid, high, sign]);
         #[allow(clippy::cast_possible_truncation)]
         {
             *sample = (f64::from(raw) / S24_SCALE) as f32;
@@ -315,7 +317,7 @@ pub(super) fn encode_s24_3le(
         return Err(PackedS24Error::NonFinite { sample_index });
     }
     for (sample, encoded) in
-        samples.iter().copied().zip(output.chunks_exact_mut(PACKED_S24_SAMPLE_BYTES))
+        samples.iter().copied().zip(output.as_chunks_mut::<PACKED_S24_SAMPLE_BYTES>().0)
     {
         let raw = if sample <= -1.0 {
             S24_MIN

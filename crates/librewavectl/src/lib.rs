@@ -1286,7 +1286,7 @@ mod tests {
         )
         .expect("parse command");
         assert_eq!(exit, 2);
-        assert!(output.is_empty());
+        assert_eq!(output, [] as [u8; 0]);
         assert_eq!(
             String::from_utf8(errors).expect("diagnostic"),
             "error: use the device generation token shown by inspection\n"
@@ -1310,7 +1310,7 @@ mod tests {
         .expect("run refresh command");
 
         assert_eq!(exit, 0);
-        assert!(errors.is_empty());
+        assert_eq!(errors, [] as [u8; 0]);
         assert!(String::from_utf8(output).expect("UTF-8").contains("State generation: 4"));
     }
 
@@ -1373,7 +1373,7 @@ mod tests {
         )
         .expect("render invalid mixer command");
         assert_eq!(exit, 2);
-        assert!(output.is_empty());
+        assert_eq!(output, [] as [u8; 0]);
         assert_eq!(
             String::from_utf8(errors).expect("UTF-8"),
             "error: fader gain must use exact 0.5 dB steps\n"
@@ -1392,7 +1392,7 @@ mod tests {
         )
         .expect("render invalid reset");
         assert_eq!(exit, 2);
-        assert!(output.is_empty());
+        assert_eq!(output, [] as [u8; 0]);
         assert_eq!(String::from_utf8(errors).expect("UTF-8"), "error: invalid mixer generation\n");
     }
 
@@ -1476,7 +1476,7 @@ mod tests {
         )
         .expect("valid CLI test operation");
         assert_eq!(exit, 2);
-        assert!(output.is_empty());
+        assert_eq!(output, [] as [u8; 0]);
         assert!(String::from_utf8(errors).expect("valid CLI test operation").contains("start"));
     }
 
@@ -1501,7 +1501,7 @@ mod tests {
         )
         .expect("valid CLI test operation");
         assert_eq!(exit, 0);
-        assert!(errors.is_empty());
+        assert_eq!(errors, [] as [u8; 0]);
         let output = String::from_utf8(output).expect("valid CLI test operation");
         assert!(output.contains("start accepted"));
         assert!(output.contains("startup is pending"));
@@ -1525,7 +1525,7 @@ mod tests {
         )
         .expect("valid CLI test operation");
         assert_eq!(exit, 1);
-        assert!(output.is_empty());
+        assert_eq!(output, [] as [u8; 0]);
         assert!(
             String::from_utf8(errors).expect("valid CLI test operation").contains("owner retained")
         );

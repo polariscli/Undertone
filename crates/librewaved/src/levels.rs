@@ -258,7 +258,10 @@ mod tests {
             DeviceLevels::read(None, &alsa).controls_for(&muted),
             vec![Wave3Control::MicrophoneMute(false)]
         );
-        assert!(DeviceLevels::read(None, &alsa).controls_for(&alsa).is_empty());
+        assert_eq!(
+            DeviceLevels::read(None, &alsa).controls_for(&alsa),
+            [] as [librewave_core::Wave3Control; 0]
+        );
     }
 
     #[test]

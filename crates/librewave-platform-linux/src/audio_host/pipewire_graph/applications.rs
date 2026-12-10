@@ -431,7 +431,7 @@ mod tests {
         assert!(matches!(router.result, Some(ApplicationRoute::Verified { .. })));
         router.update_target(1, None);
         streams[0].links.clear();
-        assert!(router.reconcile(&[rule], &streams, &sinks(), now).is_empty());
+        assert_eq!(router.reconcile(&[rule], &streams, &sinks(), now), [] as [Write; 0]);
         streams.push(stream(2));
         assert_eq!(router.reconcile(&[rule], &streams, &sinks(), now).len(), 2);
         router.cancel(&streams, "test reconnect");
@@ -461,7 +461,7 @@ mod tests {
         }
         streams[0].links = vec![(2, 42), (3, 42)];
         streams[1].links = vec![(4, 42)];
-        assert!(r.advance(&streams, &sinks(), now).is_empty());
+        assert_eq!(r.advance(&streams, &sinks(), now), [] as [Write; 0]);
         assert!(matches!(r.result, Some(ApplicationRoute::Pending { .. })));
         streams[1].links.push((5, 42));
         r.advance(&streams, &sinks(), now);
@@ -528,7 +528,7 @@ mod tests {
             .expect("move");
         r.update_target(1, writes[0].value.clone());
         r.update_target(1, None);
-        assert!(r.advance(&streams, &sinks(), now).is_empty());
+        assert_eq!(r.advance(&streams, &sinks(), now), [] as [Write; 0]);
         assert!(
             matches!(r.result,Some(ApplicationRoute::Failed { ref reason, .. }) if reason.contains("desktop"))
         );

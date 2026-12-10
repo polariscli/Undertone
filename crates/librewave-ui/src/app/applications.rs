@@ -242,8 +242,7 @@ impl Shell {
                                 None => (
                                     RuleKind::Executable,
                                     path.file_name()
-                                        .map(|name| name.to_string_lossy().into_owned())
-                                        .unwrap_or_default(),
+                                        .map_or_default(|name| name.to_string_lossy().into_owned()),
                                 ),
                             };
                             this.set_assignment_text(&text, cx);
@@ -407,8 +406,7 @@ impl Shell {
         let query = self
             .assignment_name
             .as_ref()
-            .map(|field| field.read(cx).value().trim().to_lowercase())
-            .unwrap_or_default();
+            .map_or_default(|field| field.read(cx).value().trim().to_lowercase());
         let matches = |name: &str, detail: &str| {
             query.is_empty()
                 || name.to_lowercase().contains(&query)
@@ -640,8 +638,7 @@ impl Shell {
         let text = self
             .assignment_name
             .as_ref()
-            .map(|field| field.read(cx).value().trim().to_owned())
-            .unwrap_or_default();
+            .map_or_default(|field| field.read(cx).value().trim().to_owned());
         let kind = self.rule_kind(&text);
         let mut row = div().p(px(SPACE_MD)).flex().items_center().gap(px(SPACE_XS)).child(
             identified("rule-kind")

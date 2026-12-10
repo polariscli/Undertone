@@ -226,7 +226,10 @@ fn existing_access_install_upgrade_and_removal_preserve_external_permissions_and
                 desktop: None,
             })
             .unwrap();
-        assert!(manifest.usb_access.is_empty());
+        assert_eq!(
+            manifest.usb_access,
+            [] as [librewave_platform_linux::usb_access::AccessSnapshot; 0]
+        );
         assert!(!manifest.owned_paths.iter().any(|p| p.path == paths.udev_rule));
         assert!(
             lifecycle.doctor(None).iter().any(|c| c.name == "USB access permissions"

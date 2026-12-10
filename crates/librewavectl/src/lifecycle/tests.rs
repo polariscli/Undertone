@@ -1072,7 +1072,7 @@ fn lifecycle_help_is_available_and_command_specific() {
         assert!(output.contains(&format!("Usage: librewavectl {command}")));
         assert!(output.contains(expected));
         assert!(!output.contains(absent));
-        assert!(errors.is_empty());
+        assert_eq!(errors, [] as [u8; 0]);
     }
 
     let mut output = Vec::new();
@@ -1168,7 +1168,7 @@ fn setup_plan_returns_without_privilege_unit_probes_or_installed_binaries() {
     )
     .unwrap();
     assert_eq!(exit, 0);
-    assert!(errors.is_empty());
+    assert_eq!(errors, [] as [u8; 0]);
     let output = String::from_utf8(output).unwrap();
     assert!(output.contains("no changes applied"));
     assert!(output.contains("/etc/udev/rules.d/70-librewave-wave3.rules"));

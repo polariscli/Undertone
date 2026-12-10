@@ -626,7 +626,7 @@ mod tests {
             result,
             Err(LifecycleError::Unavailable(DegradedState::NoAdmittedDevice))
         ));
-        assert!(host.calls.is_empty());
+        assert_eq!(host.calls, [] as [Operation; 0]);
 
         let no_alsa = UsbDeviceCandidate { alsa_cards: Vec::new(), ..candidate() };
         let result = lifecycle.start(&mut host, Some(&no_alsa), &mut |_| Ok(()));
@@ -634,7 +634,7 @@ mod tests {
             result,
             Err(LifecycleError::Unavailable(DegradedState::PhysicalDeviceUnavailable))
         ));
-        assert!(host.calls.is_empty());
+        assert_eq!(host.calls, [] as [Operation; 0]);
     }
 
     #[test]

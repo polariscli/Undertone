@@ -1959,10 +1959,9 @@ context.modules = [
             assert_eq!(recovered.configured_sink.as_deref(), Some("librewave.system"));
             assert_eq!(recovered.configured_source.as_deref(), Some("new-user-choice"));
             assert_eq!(store.restore(&original).expect("restore recovered defaults"), restored);
-            assert!(
-                crate::desktop_defaults::audio_endpoints()
-                    .expect("inspect private nodes")
-                    .is_empty()
+            assert_eq!(
+                crate::desktop_defaults::audio_endpoints().expect("inspect private nodes"),
+                [] as [String; 0]
             );
         }
 
@@ -2567,10 +2566,9 @@ context.modules = [
                 drop(player);
                 drop(recorder);
                 graph.teardown().expect("startup cleanup");
-                assert!(
-                    crate::desktop_defaults::audio_endpoints()
-                        .expect("private cleanup nodes")
-                        .is_empty()
+                assert_eq!(
+                    crate::desktop_defaults::audio_endpoints().expect("private cleanup nodes"),
+                    [] as [String; 0]
                 );
                 drop(graph);
                 drop(policy);

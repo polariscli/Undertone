@@ -76,7 +76,7 @@ impl<const CHANNELS: usize> Producer<CHANNELS> {
             .checked_add(frame_count)
             .ok_or(RingPushError::Sequence(RingSequenceError::Overflow))?;
         let mut slot = self.shared.slot(self.write_sequence).map_err(RingPushError::Sequence)?;
-        for frame in samples.chunks_exact(CHANNELS) {
+        for frame in samples.as_chunks::<CHANNELS>().0 {
             // SAFETY: free-space admission prevents this sole producer from
             // touching unread storage. The write sequence is not published
             // until every sample in the block has been copied.
@@ -149,7 +149,7 @@ impl<const CHANNELS: usize> Consumer<CHANNELS> {
             return Err(RingPeekError::Shortage { required: frames, available });
         }
         let mut slot = self.shared.slot(self.read_sequence).map_err(RingPeekError::Sequence)?;
-        for frame in output.chunks_exact_mut(CHANNELS) {
+        for frame in output.as_chunks_mut::<CHANNELS>().0 {
             // SAFETY: the acquired write sequence proves that each copied
             // slot is fully published. The consumer does not release any slot
             // until commit publishes the advanced read sequence.

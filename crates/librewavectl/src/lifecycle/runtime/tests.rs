@@ -493,11 +493,11 @@ fn malicious_paths_symlinks_and_concurrent_operations_stop_before_mutation() {
     let outside = paths.state_root.join("outside.conf");
     fs::write(&outside, "foreign").unwrap();
     assert!(start(&paths, Some(&outside), &mut host).is_err());
-    assert!(host.events.is_empty());
+    assert_eq!(host.events, [] as [String; 0]);
     let link = fragment.with_file_name("linked.conf");
     symlink(&fragment, &link).unwrap();
     assert!(start(&paths, Some(&link), &mut host).is_err());
-    assert!(host.events.is_empty());
+    assert_eq!(host.events, [] as [String; 0]);
     let held = lock(&paths).unwrap();
     assert!(start(&paths, Some(&fragment), &mut host).is_err());
     drop(held);
