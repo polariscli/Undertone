@@ -71,7 +71,7 @@ impl Shell {
             .occlude()
             .bg(rgba(0x0000_00B8))
             .p(px(SPACE_XL))
-            .on_scroll_wheel(|_, _, cx| cx.stop_propagation())
+            .on_scroll(|_, _, cx| cx.stop_propagation())
             .flex()
             .items_center()
             .justify_center()

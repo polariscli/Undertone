@@ -64,7 +64,7 @@ impl Shell {
                 }
             }))
             // A wheel event that reaches the root scrolled the page.
-            .on_scroll_wheel(cx.listener(|this, _, _, _| this.note_scroll()))
+            .on_scroll(cx.listener(|this, _, _, _| this.note_scroll()))
             .child(self.titlebar(cx))
             .child(body)
             .when(self.application_input.is_some(), |view| view.child(channel_backdrop(cx)))
@@ -352,5 +352,5 @@ fn channel_backdrop(cx: &mut Context<Shell>) -> impl IntoElement {
                 cx.stop_propagation();
             }),
         )
-        .on_scroll_wheel(|_, _, cx| cx.stop_propagation())
+        .on_scroll(|_, _, cx| cx.stop_propagation())
 }

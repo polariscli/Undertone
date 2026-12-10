@@ -7,8 +7,8 @@ use super::device_art::Glow;
 use super::theme::{BACKGROUND, FAINT, LINE, MUTED, alpha};
 use gpui::{
     Bounds, Canvas, DispatchPhase, Hitbox, MouseButton, MouseDownEvent, MouseMoveEvent,
-    MouseUpEvent, Pixels, ScrollHandle, ScrollWheelEvent, WeakEntity, canvas, fill,
-    linear_color_stop, linear_gradient, point, px, rgb, rgba, size,
+    MouseUpEvent, Pixels, ScrollEvent, ScrollHandle, WeakEntity, canvas, fill, linear_color_stop,
+    linear_gradient, point, px, rgb, rgba, size,
 };
 use std::cell::Cell;
 use std::rc::Rc;
@@ -161,7 +161,7 @@ pub(super) fn input_scrollbar(
                     cx.notify();
                 });
             });
-            window.on_mouse_event(move |event: &ScrollWheelEvent, phase, window, cx| {
+            window.on_mouse_event(move |event: &ScrollEvent, phase, window, cx| {
                 if phase != DispatchPhase::Bubble || !hitbox.should_handle_scroll(window) {
                     return;
                 }

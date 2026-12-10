@@ -14,5 +14,8 @@ fn main() {
             std::process::exit(2);
         }
     };
-    librewave_ui::run(view);
+    if let Err(error) = librewave_ui::run(view) {
+        eprintln!("{error}");
+        std::process::exit(1);
+    }
 }

@@ -34,7 +34,7 @@ sha2 = "0.10.9"
 [workspace.package]
 version = "0.1.0-alpha.1"
 edition = "2024"
-rust-version = "1.97.0"
+rust-version = "1.100.0"
 authors = ["Max Zhang"]
 license = "MIT"
 repository = "https://github.com/zhgmx/LibreWave"

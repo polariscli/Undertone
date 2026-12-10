@@ -8,7 +8,7 @@
 use super::{MixerEdit, Shell};
 use gpui::{
     AccessibleAction, Bounds, Canvas, CursorStyle, DispatchPhase, Div, MouseButton, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, Orientation, Pixels, Point, Role, ScrollDelta, ScrollWheelEvent,
+    MouseMoveEvent, MouseUpEvent, Orientation, Pixels, Point, Role, ScrollDelta, ScrollEvent,
     SharedString, Stateful, WeakEntity, canvas, prelude::*,
 };
 use librewave_core::{MixTarget, SourceId};
@@ -186,7 +186,7 @@ pub(super) fn level_gesture(
             };
             let wheel_hitbox = hitbox.clone();
             let wheel_shell = shell.clone();
-            window.on_mouse_event(move |event: &ScrollWheelEvent, phase, window, cx| {
+            window.on_mouse_event(move |event: &ScrollEvent, phase, window, cx| {
                 if phase != DispatchPhase::Bubble || !wheel_hitbox.should_handle_scroll(window) {
                     return;
                 }

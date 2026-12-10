@@ -30,6 +30,8 @@ use gpui::{App, Bounds, Context, Window, WindowBounds, WindowOptions, prelude::*
 use librewave_core::{Command, Snapshot};
 use librewave_ipc::{IpcErrorKind, Response};
 use librewave_platform_linux::ipc::{Client, ClientError, configured_socket_path};
+use std::cell::Cell;
+use std::rc::Rc;
 use std::time::Duration;
 
 const STATUS_INTERVAL: Duration = Duration::from_millis(500);
@@ -37,12 +39,18 @@ const TITLEBAR: f32 = 52.;
 
 /// Opens the optional desktop client.
 ///
-/// # Panics
+/// # Errors
 ///
-/// Panics if GPUI cannot open its initial window.
-pub fn run(view: LaunchView) {
+/// Returns an error if the embedded fonts or initial window cannot load.
+pub fn run(view: LaunchView) -> Result<(), String> {
+    let startup_error = Rc::new(Cell::new(None));
+    let launch_error = Rc::clone(&startup_error);
     gpui_platform::application().with_assets(crate::assets::Assets).run(move |cx: &mut App| {
-        cx.text_system().add_fonts(crate::assets::fonts()).expect("embedded Geist fonts must load");
+        if let Err(error) = cx.text_system().add_fonts(crate::assets::fonts()) {
+            launch_error.set(Some(format!("could not load embedded Geist fonts: {error:#}")));
+            cx.quit();
+            return;
+        }
         let bounds = Bounds::centered(None, size(px(1280.), px(840.)), cx);
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -55,7 +63,7 @@ pub fn run(view: LaunchView) {
             app_id: Some("com.zhgmx.LibreWave".to_owned()),
             ..WindowOptions::default()
         };
-        cx.open_window(options, move |window, cx| {
+        let opening = cx.open_window(options, move |window, cx| {
             cx.new(|cx| {
                 let mut shell = Shell::new(cx);
                 shell.window_visibility = if window.is_visible() {
@@ -73,9 +81,16 @@ pub fn run(view: LaunchView) {
                 }
                 shell
             })
+        });
+        cx.spawn(async move |cx| {
+            if let Err(error) = opening.await {
+                launch_error.set(Some(format!("could not open the LibreWave window: {error:#}")));
+                cx.update(|cx| cx.quit());
+            }
         })
-        .expect("failed to open the LibreWave application window");
+        .detach();
     });
+    startup_error.take().map_or(Ok(()), Err)
 }
 
 /// The view requested when the native client starts.
@@ -1619,11 +1634,12 @@ mod tests {
 
     #[cfg(feature = "gpui-tests")]
     fn wheel(cx: &mut gpui::VisualTestContext, at: gpui::Point<gpui::Pixels>, x: f32, y: f32) {
-        cx.simulate_event(gpui::ScrollWheelEvent {
+        cx.simulate_event(gpui::ScrollEvent {
             position: at,
             delta: gpui::ScrollDelta::Pixels(gpui::point(px(x), px(y))),
             modifiers: gpui::Modifiers::none(),
             touch_phase: gpui::TouchPhase::Moved,
+            source: gpui::ScrollSource::Pointer,
         });
     }
 

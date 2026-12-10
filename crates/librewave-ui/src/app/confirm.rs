@@ -66,7 +66,7 @@ impl Shell {
             .inset_0()
             .occlude()
             .bg(rgba(0x0000_0099))
-            .on_scroll_wheel(|_, _, cx| cx.stop_propagation())
+            .on_scroll(|_, _, cx| cx.stop_propagation())
             .on_mouse_down(
                 gpui::MouseButton::Left,
                 cx.listener(|this, _, _, cx| {
